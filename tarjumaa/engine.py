@@ -27,6 +27,15 @@ class TranslationEngine:
             low_cpu_mem_usage=True,
         )
         self.model.eval()
+        # Dynamic INT8 quantization reduces CPU RAM use and often improves CPU inference speed.
+        # If a CPU/backend does not support quantization, keep the full-precision model.
+        try:
+            self.model = torch.ao.quantization.quantize_dynamic(
+                self.model, {torch.nn.Linear}, dtype=torch.qint8
+            )
+            self.model.eval()
+        except Exception:
+            pass
 
     @staticmethod
     def split_long_line(line, max_words=100):
