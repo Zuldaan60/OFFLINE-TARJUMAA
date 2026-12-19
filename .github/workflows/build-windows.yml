@@ -22,12 +22,13 @@ jobs:
       - name: Rakib maktabadaha
         run: |
           python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt pyinstaller
       - name: Hubi syntax-ka
         run: python -m compileall -q tarjumaa tarjumaa_launcher.py
       - name: Dhis EXE
         run: |
-          pyinstaller --noconfirm --clean --windowed --name OFFLINE_TARJUMAA --collect-all PySide6 --collect-all torch --collect-all transformers --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub tarjumaa_launcher.py
+          pyinstaller --noconfirm --clean --windowed --name OFFLINE_TARJUMAA --collect-all PySide6 --collect-all torch --collect-all transformers --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub --collect-all hf_xet tarjumaa_launcher.py
       - name: Rakib Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Dhis Setup.exe
