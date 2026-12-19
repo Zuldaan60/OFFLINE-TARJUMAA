@@ -67,11 +67,6 @@ class FirstRunDialog(QDialog):
         )
         model.setObjectName("deviceBox")
         layout.addWidget(model)
-        self.license_check = QCheckBox(
-            "Waan fahmay in model-ka bilowga ahi leeyahay rukhsad CC-BY-NC 4.0, "
-            "oo aan ganacsi loogu adeegsan karin rukhsaddan hoosteeda."
-        )
-        layout.addWidget(self.license_check)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText("Sii wad")
         buttons.button(QDialogButtonBox.Cancel).setText("Ka bax")
@@ -80,9 +75,6 @@ class FirstRunDialog(QDialog):
         layout.addWidget(buttons)
 
     def accept_checked(self):
-        if not self.license_check.isChecked():
-            QMessageBox.warning(self, "Rukhsadda", "Fadlan xaqiiji inaad fahantay shuruudda rukhsadda.")
-            return
         if self.profile["status"] != "available":
             QMessageBox.warning(self, "Qalab aan ku filnayn", self.profile["reason"])
             return
