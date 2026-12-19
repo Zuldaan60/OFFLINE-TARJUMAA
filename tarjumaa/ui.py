@@ -13,8 +13,8 @@ from .model_manager import model_ready, install_model
 from .engine import TranslationEngine, LANGUAGES
 
 def asset_path(name):
-    base = Path(getattr(sys, \"_MEIPASS\", Path(__file__).resolve().parent.parent))
-    return str(base / \"assets\" / name)
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+    return str(base / "assets" / name)
 
 class SetupWorker(QThread):
     status = Signal(str)
