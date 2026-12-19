@@ -52,8 +52,9 @@ def detect_hardware():
     )
 
 def choose_profile(hw):
-    # TranslatePsy-AfriSLM-0.8B targets Somali and other African languages.
-    # Its published weights use Apache-2.0. CPU inference is supported.
+    # The bundled TranslatePsy-AfriSLM-0.8B model runs locally on CPU.
+    # Somali-English is its primary target. Arabic-English has reported
+    # benchmark results; Somali-Arabic is routed through English.
     if hw.ram_total_gb < 6 or hw.ram_available_gb < 3.5 or hw.disk_free_gb < 4:
         return {
             "name": "Qalabku wuxuu u baahan yahay RAM ama disk dheeraad ah",
