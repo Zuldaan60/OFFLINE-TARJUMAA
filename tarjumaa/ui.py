@@ -1,6 +1,8 @@
 import sys
 from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QIcon
+from pathlib import Path
+import os
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QTextEdit, QPushButton, QComboBox, QMessageBox, QDialog, QDialogButtonBox,
@@ -9,6 +11,10 @@ from PySide6.QtWidgets import (
 from .hardware import detect_hardware, choose_profile
 from .model_manager import model_ready, install_model
 from .engine import TranslationEngine, LANGUAGES
+
+def asset_path(name):
+    base = Path(getattr(sys, \"_MEIPASS\", Path(__file__).resolve().parent.parent))
+    return str(base / \"assets\" / name)
 
 class SetupWorker(QThread):
     status = Signal(str)
