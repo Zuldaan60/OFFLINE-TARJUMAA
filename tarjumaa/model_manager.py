@@ -6,7 +6,7 @@ from huggingface_hub import snapshot_download
 APP_DATA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "OFFLINE_TARJUMAA"
 MODELS = {
     "nllb-600m": "facebook/nllb-200-distilled-600M",
-    "nllb-1.3b": "facebook/nllb-200-1.3B",
+    "nllb-1.3b": "facebook/nllb-200-distilled-1.3B",
 }
 os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "180")
 os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "60")
