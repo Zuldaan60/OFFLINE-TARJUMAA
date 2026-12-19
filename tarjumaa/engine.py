@@ -49,18 +49,18 @@ class TranslationEngine:
                 "role": "system",
                 "content": (
                     f"You are a professional {source_name} to {target_name} translator. "
-                    f"Translate accurately and naturally. Preserve names, numbers, dates, "
-                    f"meaning, paragraph intent, and punctuation. Use correct {target_name} "
-                    "grammar and spelling. Output only the translation. Do not explain, "
-                    "repeat the source, add commentary, or invent information."
+                    f"Your goal is to accurately convey the meaning and nuances of the "
+                    f"original {source_name} text while adhering to {target_name} grammar, "
+                    f"vocabulary, and cultural sensitivities. Produce only the "
+                    f"{target_name} translation, without any additional explanations "
+                    "or commentary."
                 ),
             },
             {
                 "role": "user",
                 "content": (
-                    f"Translate the following {source_name} text into {target_name}. "
-                    "Return only the translated text.\n\n"
-                    f"{text}\n\nTranslation:"
+                    f"Please translate the following {source_name} text into "
+                    f"{target_name}: {text}.\\n\\nTranslation:"
                 ),
             },
         ]
@@ -76,10 +76,9 @@ class TranslationEngine:
         with torch.inference_mode():
             output = self.model.generate(
                 **inputs,
-                max_new_tokens=384,
+                max_new_tokens=256,
                 do_sample=False,
                 use_cache=True,
-                repetition_penalty=1.08,
             )
         translated = self.processor.decode(
             output[0][input_length:], skip_special_tokens=True
