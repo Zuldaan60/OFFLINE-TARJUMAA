@@ -1,9 +1,9 @@
 from pathlib import Path
 import os
-import ctranslate2
-from transformers import AutoTokenizer
+import torch
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-MODEL_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "OFFLINE_TARJUMAA" / "models" / "nllb-600m-int8"
+MODEL_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "OFFLINE_TARJUMAA" / "models" / "nllb-600m"
 LANGUAGES = {
     "English": "eng_Latn",
     "Soomaali": "som_Latn",
@@ -12,37 +12,32 @@ LANGUAGES = {
 
 class TranslationEngine:
     def __init__(self, threads=2):
-        if not (MODEL_DIR / "model.bin").exists():
+        if not (MODEL_DIR / "config.json").exists():
             raise RuntimeError("Model-ka weli lama rakibin.")
+        torch.set_num_threads(max(1, int(threads)))
         self.tokenizer = AutoTokenizer.from_pretrained(str(MODEL_DIR), local_files_only=True)
-        self.translator = ctranslate2.Translator(
-            str(MODEL_DIR), device="cpu", compute_type="int8",
-            inter_threads=1, intra_threads=max(1, int(threads))
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(
+            str(MODEL_DIR), local_files_only=True, torch_dtype=torch.float32
         )
+        self.model.eval()
 
     def translate(self, text, source_code, target_code):
         self.tokenizer.src_lang = source_code
         lines = text.splitlines()
-        nonempty_indices = [i for i, line in enumerate(lines) if line.strip()]
-        if not nonempty_indices:
+        indices = [i for i, line in enumerate(lines) if line.strip()]
+        if not indices:
             return ""
-        nonempty = [lines[i] for i in nonempty_indices]
-        encoded = self.tokenizer(nonempty, padding=False, truncation=True, max_length=512)
-        source_tokens = [self.tokenizer.convert_ids_to_tokens(ids) for ids in encoded["input_ids"]]
-        results = self.translator.translate_batch(
-            source_tokens,
-            target_prefix=[[target_code] for _ in source_tokens],
-            beam_size=3,
-            max_decoding_length=256
-        )
-        translated = []
-        for result in results:
-            tokens = result.hypotheses[0]
-            if tokens and tokens[0] == target_code:
-                tokens = tokens[1:]
-            token_ids = self.tokenizer.convert_tokens_to_ids(tokens)
-            translated.append(self.tokenizer.decode(token_ids, skip_special_tokens=True))
+        batch = [lines[i] for i in indices]
+        encoded = self.tokenizer(batch, return_tensors="pt", padding=True,
+                                 truncation=True, max_length=512)
+        target_id = self.tokenizer.convert_tokens_to_ids(target_code)
+        with torch.inference_mode():
+            generated = self.model.generate(
+                **encoded, forced_bos_token_id=target_id,
+                num_beams=3, max_new_tokens=256
+            )
+        translated = self.tokenizer.batch_decode(generated, skip_special_tokens=True)
         output = list(lines)
-        for index, translated_line in zip(nonempty_indices, translated):
-            output[index] = translated_line
-        return "\\n".join(output)
+        for index, result in zip(indices, translated):
+            output[index] = result
+        return "\n".join(output)
