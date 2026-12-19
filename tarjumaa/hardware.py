@@ -76,7 +76,7 @@ def choose_profile(hw):
         tier = "waxqabad sare"
         threads = max(2, min(hw.physical_cores, 8))
     return {
-        "name": f"Habka {tier}, NLLB 600M INT8",
+        "name": f"Habka {tier}, NLLB 600M",
         "model_id": "facebook/nllb-200-distilled-600M",
         "threads": threads,
         "status": "available",
