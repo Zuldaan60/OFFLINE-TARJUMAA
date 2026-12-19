@@ -98,9 +98,15 @@ class TranslationEngine:
             if not line.strip():
                 results.append(line)
                 continue
-            translated_parts = [
-                self._translate_piece(part, source_name, target_name)
-                for part in self.split_long_line(line)
-            ]
+            translated_parts = []
+            for part in self.split_long_line(line):
+                # Somali-Arabic is routed through English because the published
+                # model evaluation reports Arabic-English and English-Arabic.
+                if {source_name, target_name} == {"Somali", "Arabic"}:
+                    pivot = self._translate_piece(part, source_name, "English")
+                    translated = self._translate_piece(pivot, "English", target_name)
+                else:
+                    translated = self._translate_piece(part, source_name, target_name)
+                translated_parts.append(translated)
             results.append(" ".join(translated_parts))
         return "\n".join(results)
