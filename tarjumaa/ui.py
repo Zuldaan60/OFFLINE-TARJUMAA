@@ -14,10 +14,26 @@ class SetupWorker(QThread):
     status = Signal(str)
     done = Signal()
     failed = Signal(str)
+    def __init__(self, model_key, parent=None):
+        super().__init__(parent)
+        self.model_key = model_key
     def run(self):
         try:
-            install_model(lambda message: self.status.emit(message))
+            install_model(self.model_key, lambda message: self.status.emit(message))
             self.done.emit()
+        except Exception as error:
+            self.failed.emit(str(error))
+
+class TranslationWorker(QThread):
+    done = Signal(str)
+    failed = Signal(str)
+    def __init__(self, engine, text, source, target, parent=None):
+        super().__init__(parent)
+        self.engine, self.text = engine, text
+        self.source, self.target = source, target
+    def run(self):
+        try:
+            self.done.emit(self.engine.translate(self.text, self.source, self.target))
         except Exception as error:
             self.failed.emit(str(error))
 
@@ -45,8 +61,9 @@ class FirstRunDialog(QDialog):
         device.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(device)
         model = QLabel(
-            f"Doorashada: {profile['name']}\n{profile['reason']}\n"
-            "Luqadaha: English, Soomaali iyo Carabi."
+            f"Doorashada otomaatiga ah: {profile['name']}\n"
+            f"Model ID: {profile.get('model_id') or 'Lama helin'}\n"
+            f"{profile['reason']}\nLuqadaha: English, Soomaali iyo Carabi."
         )
         model.setObjectName("deviceBox")
         layout.addWidget(model)
@@ -80,8 +97,11 @@ class MainWindow(QMainWindow):
         self.profile = choose_profile(self.hardware)
         self.engine = None
         self.worker = None
+        self.translation_worker = None
         self.build_ui()
-        if model_ready():
+        if self.profile["status"] != "available":
+            QMessageBox.warning(self, "Qalab u baahan diyaarinta", self.profile["reason"])
+        elif model_ready(self.profile["model_key"]):
             self.load_engine()
         else:
             self.first_run()
@@ -181,11 +201,12 @@ class MainWindow(QMainWindow):
             self.install_model()
 
     def install_model(self):
-        self.progress = QProgressDialog("Diyaarinta model-ka...", "Jooji", 0, 0, self)
+        self.progress = QProgressDialog("Diyaarinta model-ka...", "", 0, 0, self)
         self.progress.setWindowTitle("Rakibidda model-ka")
         self.progress.setWindowModality(Qt.WindowModal)
         self.progress.show()
-        self.worker = SetupWorker()
+        self.progress.setCancelButton(None)
+        self.worker = SetupWorker(self.profile["model_key"], self)
         self.worker.status.connect(self.progress.setLabelText)
         self.worker.done.connect(self.install_done)
         self.worker.failed.connect(self.install_failed)
@@ -202,7 +223,7 @@ class MainWindow(QMainWindow):
 
     def load_engine(self):
         try:
-            self.engine = TranslationEngine(self.profile["threads"])
+            self.engine = TranslationEngine(self.profile["model_key"], self.profile["threads"])
             self.status.setText("● Matoorka offline-ka waa diyaar")
         except Exception as error:
             self.status.setText("● Model-ka lama diyaarin")
@@ -221,13 +242,25 @@ class MainWindow(QMainWindow):
         if source == target:
             self.output.setPlainText(text)
             return
-        QApplication.setOverrideCursor(Qt.WaitCursor)
-        try:
-            self.output.setPlainText(self.engine.translate(text, source, target))
-        except Exception as error:
-            QMessageBox.critical(self, "Khalad tarjumaad", str(error))
-        finally:
-            QApplication.restoreOverrideCursor()
+        self.translate_button.setEnabled(False)
+        self.translate_button.setText("WAA LA TARJUMAYAA...")
+        self.status.setText("● Tarjumaaddu way socotaa")
+        self.translation_worker = TranslationWorker(self.engine, text, source, target, self)
+        self.translation_worker.done.connect(self.translation_done)
+        self.translation_worker.failed.connect(self.translation_failed)
+        self.translation_worker.start()
+
+    def translation_done(self, result):
+        self.output.setPlainText(result)
+        self.translate_button.setEnabled(True)
+        self.translate_button.setText("TARJUN")
+        self.status.setText("● Matoorka offline-ka waa diyaar")
+
+    def translation_failed(self, message):
+        self.translate_button.setEnabled(True)
+        self.translate_button.setText("TARJUN")
+        self.status.setText("● Khalad tarjumaad")
+        QMessageBox.critical(self, "Khalad tarjumaad", message)
 
     def swap_languages(self):
         first, second = self.source.currentIndex(), self.target.currentIndex()
@@ -245,7 +278,8 @@ class MainWindow(QMainWindow):
             f"CPU cores: {self.hardware.physical_cores} physical, {self.hardware.logical_cores} logical\n"
             f"GPU: {self.hardware.gpu_name}\n"
             f"Disk bannaan: {self.hardware.disk_free_gb} GB\n\n"
-            f"Habka la doortay: {self.profile['name']}\n{self.profile['reason']}"
+            f"Habka la doortay: {self.profile['name']}\n"
+            f"Model: {self.profile.get('model_id')}\n{self.profile['reason']}"
         )
         QMessageBox.information(self, "Xogta kombiyuutarka", info)
 
