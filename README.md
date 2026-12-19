@@ -1,33 +1,32 @@
 # OFFLINE TARJUMAA
 
-Barnaamij Windows 10/11 x64 ah oo qoraalka ugu tarjuma English, Soomaali iyo Carabi. Marka model-ka la rakibo, tarjumaaddu kombiyuutarka ayay ka dhacaysaa, internetna uma baahna.
+Barnaamij Windows 10/11 x64 ah oo qoraalka ugu tarjuma Soomaali, English iyo Carabi. Model-ka tarjumaadda waxaa lagu dhex darayaa Setup.exe. Marka la rakibo, internet looma baahna, model gooni ahna lama soo dejinayo.
 
 ## Waxa ku jira
-- Interface Af-Soomaali ah.
-- Tarjumaad labada jiho ah: English, Soomaali iyo Carabi.
+- Tarjumaad maxalli ah oo offline ku shaqaysa.
+- Soomaali iyo English labada jiho, oo ah luqadaha model-ku sida gaarka ah u bartilmaameedsado.
+- Carabi iyo English labada jiho, iyadoo natiijada Carabiga ay u baahan tahay tijaabo tayo oo gaar ah.
+- Soomaali iyo Carabi waxaa loo tarjumi karaa iyadoo English loo adeegsado luqad dhexe.
 - Baaritaanka CPU, RAM, GPU, Windows iyo booska disk-ga.
-- Doorashada tirada CPU threads iyadoo lagu salaynayo qalabka.
-- Soo dejinta model-ka marka ugu horreysa iyo kaydinta gudaha kombiyuutarka.
-- Qoraalkaaga laguma diro server marka tarjumaaddu socoto.
+- Model-ka oo ku jira Setup.exe, rakibid internet la'aan.
+- Qoraalkaaga laguma diro server.
 
 ## Shuruudaha
 - Windows 10 ama Windows 11, 64-bit.
-- Ugu yaraan 6 GB RAM, 8 GB ama ka badan ayaa ka habboon.
-- Boos disk oo ku filan model-ka iyo faylasha barnaamijka.
-- Internet ayaa loo baahan yahay hal mar si model-ka loo soo dejiyo.
+- 8 GB RAM ayaa lagu talinayaa.
+- Boos disk oo ku filan installer-ka iyo faylasha barnaamijka.
+- Internet looma baahna marka la rakibayo ama la isticmaalayo nuqulka Setup-ka ee model-ka wata.
 
 ## Rakibidda iyo isticmaalka
-1. Fur Setup.exe oo rakib barnaamijka.
-2. Markii ugu horreysa, aqri shuruudaha rukhsadda model-ka.
-3. Sug inta model-ku ka soo degayo Hugging Face.
-4. Marka rakibiddu dhammaato, dooro luqadda qoraalka iyo luqadda loo tarjumaayo.
-5. Riix TARJUN. Isticmaalka xiga internet uma baahna.
+1. Fur OFFLINE-TARJUMAA-Setup.exe.
+2. Raac tallaabooyinka rakibidda.
+3. Fur OFFLINE TARJUMAA.
+4. Dooro luqadda bilowga iyo luqadda aad rabto.
+5. Riix TARJUN.
 
-## Dhisidda Setup.exe
-GitHub ka fur tab-ka Actions, dooro "Dhis OFFLINE TARJUMAA Windows", kadib riix Run workflow. Marka dhismuhu dhammaado, ka soo degso artifact-ka OFFLINE-TARJUMAA-Setup-Windows-x64.
+## Model-ka
+TranslatePsy-AfriSLM-0.8B ayaa loo doortay tarjumaadda Soomaaliga iyo Ingiriisiga. Model card-ku wuxuu muujinayaa in Arabic-English uu leeyahay natiijooyin benchmark, inkastoo Carabigu aanu ka mid ahayn liiska luqadaha uu si gaar ah u bartilmaameedsado. Tarjumaadda Soomaali iyo Carabi waxay martaa Ingiriisi. Tayada tarjumaadda waa in lagu tijaabiyaa qoraallo ay hubiyeen dad afafka yaqaan.
 
-## Xaaladda iyo xaddidaadaha
-Noocani waa MVP shaqaynaya oo u baahan tijaabo dhab ah oo Windows ah. Tayada tarjumaadda Soomaaliga wali lama xaqiijin inay la mid tahay adeegyada AI ee waaweyn. Qoraallo dhaadheer waxaa loo kala qaybiyaa qaybo yaryar si loo yareeyo culayska RAM-ka.
+Model weights: Apache 2.0. Xogta synthetic-ka ee la sii daayey waxay leedahay CC-BY-NC 4.0, waana xog gaar ah oo ka duwan rukhsadda model weights. Hubi shuruudaha rasmiga ah ka hor dib-u-qaybin ganacsi.
 
-## Rukhsadda
-Model-ka bilowga ah waa facebook/nllb-200-distilled-600M. Model card-ku wuxuu tilmaamayaa CC-BY-NC 4.0, taas oo xaddidaysa isticmaalka ganacsi. Akhri shuruudaha rasmiga ah ka hor qaybinta ama isticmaalka ganacsi: https://huggingface.co/facebook/nllb-200-distilled-600M
+Model card: https://huggingface.co/qvac/TranslatePsy-AfriSLM-0.8B
