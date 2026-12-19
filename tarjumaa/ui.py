@@ -199,8 +199,8 @@ class MainWindow(QMainWindow):
             self.install_model()
 
     def install_model(self):
-        self.progress = QProgressDialog("Diyaarinta model-ka...", "", 0, 0, self)
-        self.progress.setWindowTitle("Rakibidda model-ka")
+        self.progress = QProgressDialog("Hubinta model-ka ku jira barnaamijka...", "", 0, 0, self)
+        self.progress.setWindowTitle("Diyaarinta tarjumaadda")
         self.progress.setWindowModality(Qt.WindowModal)
         self.progress.show()
         self.progress.setCancelButton(None)
@@ -212,12 +212,12 @@ class MainWindow(QMainWindow):
 
     def install_done(self):
         self.progress.close()
-        QMessageBox.information(self, "Waa diyaar", "Model-ka waa la rakibay. Hadda waxaad tarjumi kartaa adigoon internet haysan.")
+        QMessageBox.information(self, "Waa diyaar", "Model-ka ku jira Setup-ka waa diyaar. Hadda waxaad tarjumi kartaa adigoon internet haysan.")
         self.load_engine()
 
     def install_failed(self, message):
         self.progress.close()
-        QMessageBox.critical(self, "Rakibiddu way fashilantay", message)
+        QMessageBox.critical(self, "Diyaarinta model-ka way fashilantay", message)
 
     def load_engine(self):
         try:
