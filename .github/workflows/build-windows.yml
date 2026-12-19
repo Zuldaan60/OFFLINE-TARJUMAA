@@ -22,13 +22,15 @@ jobs:
       - name: Rakib maktabadaha
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt pyinstaller
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt pyinstaller pillow
+      - name: Samee astaanta Windows
+        run: python tools/make_icon.py
       - name: Hubi syntax-ka
-        run: python -m compileall -q tarjumaa tarjumaa_launcher.py
+        run: python -m compileall -q tarjumaa tarjumaa_launcher.py tools
       - name: Dhis EXE
         run: |
-          pyinstaller --noconfirm --clean --windowed --name OFFLINE_TARJUMAA --collect-all PySide6 --collect-all torch --collect-all transformers --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub --collect-all hf_xet tarjumaa_launcher.py
+          pyinstaller --noconfirm --clean --windowed --name OFFLINE_TARJUMAA --icon assets/offline_tarjumaa.ico --add-data "assets;assets" --collect-all PySide6 --collect-all torch --collect-all torchvision --collect-all transformers --collect-all tokenizers --collect-all safetensors --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub --collect-all hf_xet tarjumaa_launcher.py
       - name: Rakib Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Dhis Setup.exe
