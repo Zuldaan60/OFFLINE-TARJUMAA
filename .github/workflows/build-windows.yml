@@ -1,0 +1,37 @@
+name: Dhis OFFLINE TARJUMAA Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Soo qaado koodhka
+        uses: actions/checkout@v4
+      - name: Diyaari Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Rakib maktabadaha
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Hubi syntax-ka
+        run: python -m compileall -q tarjumaa tarjumaa_launcher.py
+      - name: Dhis EXE
+        run: |
+          pyinstaller --noconfirm --clean --windowed --name OFFLINE_TARJUMAA --collect-all PySide6 --collect-all ctranslate2 --collect-all transformers --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub tarjumaa_launcher.py
+      - name: Rakib Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Dhis Setup.exe
+        run: iscc OFFLINE_TARJUMAA.iss
+      - name: Kaydi Setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: OFFLINE-TARJUMAA-Setup-Windows-x64
+          path: Output/OFFLINE-TARJUMAA-Setup.exe
