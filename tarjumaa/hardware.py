@@ -35,7 +35,7 @@ def powershell_value(command, fallback):
 
 def detect_hardware():
     memory = psutil.virtual_memory()
-    root = Path.home().anchor or "C:\\\\"
+    root = Path.home().anchor or "C:\\"
     disk = psutil.disk_usage(root)
     cpu = powershell_value(
         "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)",
@@ -60,25 +60,42 @@ def detect_hardware():
     )
 
 def choose_profile(hw):
-    if hw.ram_total_gb < 6 or hw.ram_available_gb < 2.5:
-        return {
-            "name": "Habka xusuusta aadka u yar",
-            "model_id": None, "threads": 1, "status": "not_supported",
-            "reason": "Xusuusta bannaan kuma filna rakibid ammaan ah. Xir barnaamijyada kale ama kordhi RAM-ka."
-        }
-    if hw.ram_total_gb < 12 or hw.ram_available_gb < 4:
-        tier = "fudud"
-        threads = max(1, min(hw.physical_cores, 4))
-    elif hw.ram_total_gb < 24:
-        tier = "dheellitiran"
-        threads = max(2, min(hw.physical_cores, 6))
+    # Model sizes are approximate. Reserve room for Windows, Python and inference.
+    if hw.ram_total_gb >= 16 and hw.ram_available_gb >= 9 and hw.disk_free_gb >= 14:
+        model_id = "facebook/nllb-200-1.3B"
+        model_key = "nllb-1.3b"
+        model_name = "NLLB 1.3B"
+        tier = "Tayo mudnaan leh"
+        required_disk = 14
+    elif hw.ram_total_gb >= 6 and hw.ram_available_gb >= 2.5 and hw.disk_free_gb >= 7:
+        model_id = "facebook/nllb-200-distilled-600M"
+        model_key = "nllb-600m"
+        model_name = "NLLB 600M"
+        tier = "Dheellitiran oo fudud"
+        required_disk = 7
     else:
-        tier = "waxqabad sare"
-        threads = max(2, min(hw.physical_cores, 8))
+        return {
+            "name": "Qalabku weli diyaar ma aha",
+            "model_id": None, "model_key": None, "threads": 1,
+            "status": "not_supported",
+            "reason": (
+                "Shuruudaha ugu yar: 6 GB RAM, 2.5 GB RAM bannaan iyo 7 GB disk bannaan. "
+                "Xir barnaamijyada kale ama bannee disk-ga, kadib dib u fur app-ka."
+            ),
+            "required_disk_gb": 7,
+        }
+
+    threads = max(1, min(hw.logical_cores, 6 if hw.ram_total_gb < 16 else 8))
     return {
-        "name": f"Habka {tier}, NLLB 600M",
-        "model_id": "facebook/nllb-200-distilled-600M",
+        "name": f"{tier}, {model_name}",
+        "model_id": model_id,
+        "model_key": model_key,
         "threads": threads,
         "status": "available",
-        "reason": "Model-ka bilowga ah ayaa loo doortay inuu ku shaqeeyo CPU. Tirada threads-ka waxaa lagu waafajiyey awoodda kombiyuutarka. Model ka weyn lama dooranayo ilaa tayadiisa Soomaaliga la tijaabiyo."
+        "required_disk_gb": required_disk,
+        "reason": (
+            f"{model_name} ayaa lagu doortay RAM-ka, booska disk-ga iyo CPU-ga. "
+            "GPU-ga waa la aqoonsaday, balse noocan hadda wuxuu ku shaqaynayaa CPU si uu ula jaanqaado kombiyuutarro badan. "
+            "Doorashadu waa qiyaas qalab, mana aha ballanqaad in model-ka weyn mar walba ka tayo fiican yahay Soomaaliga."
+        ),
     }
