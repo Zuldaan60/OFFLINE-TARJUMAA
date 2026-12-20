@@ -24,5 +24,8 @@ Tarjumaa Mujahid waa barnaamij desktop ah oo loogu talagalay Windows 10 iyo Wind
 ## Xaaladda hadda
 Mashruuca GitHub ee hore ee OFFLINE-TARJUMAA waxa uu leeyahay bilow Python/PySide6 iyo installer Inno Setup. Laakiin faylka RAKIB.bat wuxuu isku dayaa inuu Python iyo packages ka soo dejiyo internetka. Habkaas ma buuxinayo shuruudda installer gebi ahaan offline ah. Shaqada cusub waxaa lagu bilaabay branch gaar ah si aan main branch waxba looga beddelin.
 
+## Kala saaridda model-yada
+TranslatePsy-AfriSLM wuxuu daboolayaa English iyo 19 luqadood oo Afrikaan ah, oo Soomaaligu ku jiro. Carabi kuma jirto liiska luqadaha model-ka. Sidaas darteed looma adeegsan doono inuu si toos ah u daboolayo Somali-Arabic. Model gaar ah oo Carabi iyo Soomaali labadaba taageera ayaa loo baahan yahay.
+
 ## Mabda'a tayada
 Tayada Somali iyo Somali-Arabic lama ballanqaadayo ilaa lagu tijaabiyo jumlado nolol maalmeed ah oo ay qiimeeyaan dad si fiican u yaqaan labada luqadood. Rukhsadda model-ka iyo xogta tababarka si gooni ah ayaa loo hubinayaa.
