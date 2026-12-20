@@ -1,14 +1,14 @@
 [Setup]
 AppId={{A6D0C2A1-81B7-4D43-93F0-0FF1A2400024}
-AppName=OFFLINE TARJUMAA
+AppName=Tarjumaa Mujahid
 AppVersion=0.2.0
-AppPublisher=OFFLINE TARJUMAA
-DefaultDirName={autopf}\OFFLINE TARJUMAA
-DefaultGroupName=OFFLINE TARJUMAA
+AppPublisher=Tarjumaa Mujahid
+DefaultDirName={autopf}\Tarjumaa Mujahid
+DefaultGroupName=Tarjumaa Mujahid
 OutputDir=Output
-OutputBaseFilename=OFFLINE-TARJUMAA-Setup
+OutputBaseFilename=Tarjumaa-Mujahid-Setup
 SetupIconFile=assets\offline_tarjumaa.ico
-UninstallDisplayIcon={app}\OFFLINE_TARJUMAA.exe
+UninstallDisplayIcon={app}\TARJUMAA_MUJAHID.exe
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
 PrivilegesRequired=admin
@@ -17,14 +17,14 @@ SolidCompression=yes
 WizardStyle=modern
 
 [Files]
-Source: "dist\OFFLINE_TARJUMAA\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\TARJUMAA_MUJAHID\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\OFFLINE TARJUMAA"; Filename: "{app}\OFFLINE_TARJUMAA.exe"
-Name: "{autodesktop}\OFFLINE TARJUMAA"; Filename: "{app}\OFFLINE_TARJUMAA.exe"; Tasks: desktopicon
+Name: "{group}\Tarjumaa Mujahid"; Filename: "{app}\TARJUMAA_MUJAHID.exe"
+Name: "{autodesktop}\Tarjumaa Mujahid"; Filename: "{app}\TARJUMAA_MUJAHID.exe"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "Samee calaamad desktop-ka ah"; GroupDescription: "Ikhtiyaarro dheeraad ah:"; Flags: unchecked
 
 [Run]
-Filename: "{app}\OFFLINE_TARJUMAA.exe"; Description: "Fur OFFLINE TARJUMAA"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\TARJUMAA_MUJAHID.exe"; Description: "Fur Tarjumaa Mujahid"; Flags: postinstall nowait skipifsilent
