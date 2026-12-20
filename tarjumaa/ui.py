@@ -50,7 +50,7 @@ class FirstRunDialog(QDialog):
         self.setWindowTitle("Dejinta koowaad")
         self.setMinimumWidth(570)
         layout = QVBoxLayout(self)
-        title = QLabel("Ku soo dhowow OFFLINE TARJUMAA")
+        title = QLabel("Ku soo dhowow Tarjumaa Mujahid")
         title.setObjectName("heading")
         layout.addWidget(title)
         layout.addWidget(QLabel("Barnaamijku wuxuu baaray kombiyuutarkaaga. Xaqiiji xogtan:"))
@@ -89,7 +89,7 @@ class FirstRunDialog(QDialog):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OFFLINE TARJUMAA")
+        self.setWindowTitle("Tarjumaa Mujahid")
         self.resize(1100, 750)
         self.hardware = detect_hardware()
         self.profile = choose_profile(self.hardware)
@@ -123,7 +123,7 @@ class MainWindow(QMainWindow):
         layout.setSpacing(15)
         top = QHBoxLayout()
         brand = QVBoxLayout()
-        title = QLabel("OFFLINE TARJUMAA")
+        title = QLabel("Tarjumaa Mujahid")
         title.setFont(QFont("Segoe UI", 21, QFont.Bold))
         subtitle = QLabel("Tarjumaad maxalli ah. Qoraalkaagu kombiyuutarka ayuu ku sii jiraa.")
         subtitle.setObjectName("muted")
@@ -283,7 +283,7 @@ class MainWindow(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("OFFLINE TARJUMAA")
+    app.setApplicationName("Tarjumaa Mujahid")
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
