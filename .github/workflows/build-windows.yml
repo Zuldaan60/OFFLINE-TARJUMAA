@@ -42,7 +42,7 @@ jobs:
       - name: Rakib Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Dhis Setup.exe
-        run: iscc TARJUMAA_MUJAHID.iss
+        run: iscc OFFLINE_TARJUMAA.iss
       - name: Kaydi Setup.exe
         uses: actions/upload-artifact@v4
         with:
