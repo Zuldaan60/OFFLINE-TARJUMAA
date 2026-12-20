@@ -1,24 +1,42 @@
 import torch
-from transformers import AutoModelForMultimodalLM, AutoProcessor
+from transformers import AutoModelForImageTextToText, AutoProcessor
+
 from .model_manager import model_dir
 
-LANGUAGES = {"English": "English", "Soomaali": "Somali", "Carabi": "Arabic"}
+LANGUAGES = {
+    "English": "English",
+    "Soomaali": "Somali",
+    "Carabi": "Arabic",
+}
+
+# TranslatePsy-AfriSLM-0.8B is trained for English and 19 African
+# languages, including Somali. Arabic is not one of its supported languages.
+SUPPORTED_DIRECT_PAIRS = {
+    ("Somali", "English"),
+    ("English", "Somali"),
+}
+
 
 class TranslationEngine:
     def __init__(self, model_key="afrislm-08b", threads=2):
         folder = model_dir(model_key)
         if not (folder / "config.json").exists():
             raise RuntimeError("Model-ka tarjumaadda weli lama rakibin.")
+
         torch.set_num_threads(max(1, int(threads)))
         try:
             torch.set_num_interop_threads(1)
         except RuntimeError:
             pass
 
+        # TranslatePsy is a Qwen3.5 multimodal checkpoint. Its text-only
+        # generation path is exposed through the image-text-to-text auto class.
         self.processor = AutoProcessor.from_pretrained(
-            str(folder), local_files_only=True, trust_remote_code=False
+            str(folder),
+            local_files_only=True,
+            trust_remote_code=False,
         )
-        self.model = AutoModelForMultimodalLM.from_pretrained(
+        self.model = AutoModelForImageTextToText.from_pretrained(
             str(folder),
             local_files_only=True,
             dtype=torch.float32,
@@ -27,7 +45,9 @@ class TranslationEngine:
         )
         self.model.to("cpu")
         self.model.eval()
-        # Dynamic INT8 reduces RAM use on CPU-only computers.
+
+        # Dynamic INT8 is an optional CPU-memory optimization. Keep the
+        # original model if a layer does not support dynamic quantization.
         try:
             self.model = torch.ao.quantization.quantize_dynamic(
                 self.model, {torch.nn.Linear}, dtype=torch.qint8
@@ -41,26 +61,27 @@ class TranslationEngine:
         words = line.split()
         if len(words) <= max_words:
             return [line]
-        return [" ".join(words[i:i + max_words]) for i in range(0, len(words), max_words)]
+        return [
+            " ".join(words[i:i + max_words])
+            for i in range(0, len(words), max_words)
+        ]
 
     def _translate_piece(self, text, source_name, target_name):
         messages = [
             {
                 "role": "system",
                 "content": (
-                    f"You are a professional {source_name} to {target_name} translator. "
-                    f"Your goal is to accurately convey the meaning and nuances of the "
-                    f"original {source_name} text while adhering to {target_name} grammar, "
-                    f"vocabulary, and cultural sensitivities. Produce only the "
-                    f"{target_name} translation, without any additional explanations "
-                    "or commentary."
+                    f"You are a professional {source_name} to {target_name} "
+                    "translator. Preserve the full meaning, names, numbers, "
+                    "and tone. Use natural, grammatically correct language. "
+                    f"Return only the {target_name} translation."
                 ),
             },
             {
                 "role": "user",
                 "content": (
-                    f"Please translate the following {source_name} text into "
-                    f"{target_name}: {text}.\\n\\nTranslation:"
+                    f"Translate this text from {source_name} into "
+                    f"{target_name}:\n{text}"
                 ),
             },
         ]
@@ -73,6 +94,7 @@ class TranslationEngine:
         )
         inputs = inputs.to("cpu")
         input_length = inputs["input_ids"].shape[-1]
+
         with torch.inference_mode():
             output = self.model.generate(
                 **inputs,
@@ -80,32 +102,46 @@ class TranslationEngine:
                 do_sample=False,
                 use_cache=True,
             )
+
         translated = self.processor.decode(
-            output[0][input_length:], skip_special_tokens=True
+            output[0][input_length:],
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=True,
         ).strip()
         if not translated:
-            raise RuntimeError("Model-ku ma soo saarin tarjumaad. Isku day qoraal ka gaaban.")
+            raise RuntimeError(
+                "Model-ku ma soo saarin tarjumaad. Isku day qoraal ka gaaban."
+            )
         return translated
 
     def translate(self, text, source_code, target_code):
-        source_name = source_code if source_code in LANGUAGES.values() else None
-        target_name = target_code if target_code in LANGUAGES.values() else None
+        source_name = (
+            source_code if source_code in LANGUAGES.values() else None
+        )
+        target_name = (
+            target_code if target_code in LANGUAGES.values() else None
+        )
         if not source_name or not target_name:
-            raise ValueError("Luqadda bilowga ama tan loo tarjumaayo lama aqoonsan.")
+            raise ValueError(
+                "Luqadda bilowga ama tan loo tarjumaayo lama aqoonsan."
+            )
+        if source_name == target_name:
+            return text
+        if (source_name, target_name) not in SUPPORTED_DIRECT_PAIRS:
+            raise ValueError(
+                "Noocan model-ka ah wuxuu hadda taageeraa Soomaali ilaa "
+                "English iyo English ilaa Soomaali oo keliya. Tarjumaadda "
+                "Carabiga weli waxaa loo diyaarinayaa model gaar ah."
+            )
+
         results = []
         for line in text.splitlines():
             if not line.strip():
                 results.append(line)
                 continue
-            translated_parts = []
-            for part in self.split_long_line(line):
-                # Somali-Arabic is routed through English because the published
-                # model evaluation reports Arabic-English and English-Arabic.
-                if {source_name, target_name} == {"Somali", "Arabic"}:
-                    pivot = self._translate_piece(part, source_name, "English")
-                    translated = self._translate_piece(pivot, "English", target_name)
-                else:
-                    translated = self._translate_piece(part, source_name, target_name)
-                translated_parts.append(translated)
+            translated_parts = [
+                self._translate_piece(part, source_name, target_name)
+                for part in self.split_long_line(line)
+            ]
             results.append(" ".join(translated_parts))
         return "\n".join(results)
