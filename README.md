@@ -1,32 +1,37 @@
-# OFFLINE TARJUMAA
+# Tarjumaa Mujahid
 
-Barnaamij Windows 10/11 x64 ah oo qoraalka ugu tarjuma Soomaali, English iyo Carabi. Model-ka tarjumaadda waxaa lagu dhex darayaa Setup.exe. Marka la rakibo, internet looma baahna, model gooni ahna lama soo dejinayo.
+Tarjumaa Mujahid waa app desktop Windows ah oo loo dhisayo tarjumaad offline ah.
 
-## Waxa ku jira
-- Tarjumaad maxalli ah oo offline ku shaqaysa.
-- Soomaali iyo English labada jiho, oo ah luqadaha model-ku sida gaarka ah u bartilmaameedsado.
-- Carabi iyo English labada jiho, iyadoo natiijada Carabiga ay u baahan tahay tijaabo tayo oo gaar ah.
-- Soomaali iyo Carabi waxaa loo tarjumi karaa iyadoo English loo adeegsado luqad dhexe.
-- Baaritaanka CPU, RAM, GPU, Windows iyo booska disk-ga.
-- Model-ka oo ku jira Setup.exe, rakibid internet la'aan.
-- Qoraalkaaga laguma diro server.
+## Yoolka
+- Windows 10 iyo Windows 11, 64-bit.
+- Somali <-> English.
+- Somali <-> Arabic, marka model tayo leh oo rukhsaddiisu oggolaanayso qaybinta la xaqiijiyo.
+- Installer buuxa oo wata app-ka, model-yada iyo runtime-ka.
+- Internet looma baahna marka Setup la rakibayo ama app-ka la isticmaalayo.
+- Qoraalka isticmaalaha laguma diro server.
+- Interface fudud oo si dhaqso ah loo fahmi karo.
 
-## Shuruudaha
-- Windows 10 ama Windows 11, 64-bit.
-- 8 GB RAM ayaa lagu talinayaa.
-- Boos disk oo ku filan installer-ka iyo faylasha barnaamijka.
-- Internet looma baahna marka la rakibayo ama la isticmaalayo nuqulka Setup-ka ee model-ka wata.
+## Xaaladda horumarinta
+Mashruucu weli waa prototype. Koodhka hadda jira wuxuu leeyahay UI PySide6 iyo tijaabo model TranslatePsy-AfriSLM. Lama xaqiijin weli in installer nadiif ah lagu rakibo Windows aan internet lahayn, ama in Somali-Arabic si tayo leh u shaqayso.
 
-## Rakibidda iyo isticmaalka
-1. Fur OFFLINE-TARJUMAA-Setup.exe.
-2. Raac tallaabooyinka rakibidda.
-3. Fur OFFLINE TARJUMAA.
-4. Dooro luqadda bilowga iyo luqadda aad rabto.
-5. Riix TARJUN.
+TranslatePsy-AfriSLM wuxuu taageeraa English iyo 19 luqadood oo Afrikaan ah oo Soomaaligu ku jiro. Carabi kuma jiro. Sidaas darteed waxaa loo adeegsan karaa oo keliya musharrax Somali-English, mana daboolayo Somali-Arabic.
 
-## Model-ka
-TranslatePsy-AfriSLM-0.8B ayaa loo doortay tarjumaadda Soomaaliga iyo Ingiriisiga. Model card-ku wuxuu muujinayaa in Arabic-English uu leeyahay natiijooyin benchmark, inkastoo Carabigu aanu ka mid ahayn liiska luqadaha uu si gaar ah u bartilmaameedsado. Tarjumaadda Soomaali iyo Carabi waxay martaa Ingiriisi. Tayada tarjumaadda waa in lagu tijaabiyaa qoraallo ay hubiyeen dad afafka yaqaan.
+## Rakibid
+Nooc rasmi ah oo la tijaabiyey weli lama sii deyn. Ha u qaadan RAKIB.bat inuu yahay rakibe offline ah. Faylkaas waxaa loogu talagalay diyaarinta deegaanka horumarinta, wuxuuna u baahan yahay internet si uu u soo dejiyo Python packages.
 
-Model weights: Apache 2.0. Xogta synthetic-ka ee la sii daayey waxay leedahay CC-BY-NC 4.0, waana xog gaar ah oo ka duwan rukhsadda model weights. Hubi shuruudaha rasmiga ah ka hor dib-u-qaybin ganacsi.
+Ujeeddada sii-deynta waa hal Setup.exe oo ka kooban dhammaan waxyaabaha app-ku u baahan yahay. Setup-kaas ayaa lagu tijaabin doonaa PC Windows ah oo internet-ka laga jaray.
 
-Model card: https://huggingface.co/qvac/TranslatePsy-AfriSLM-0.8B
+## Dukumentiyada
+- [Qorshaha mashruuca](docs/TARJUMAA_MUJAHID_PLAN.md)
+- [Baaritaanka rakibidda offline-ka](docs/OFFLINE_INSTALL_AUDIT.md)
+- [Xulashada model-yada iyo rukhsadaha](docs/MODEL_SELECTION.md)
+
+## Shuruudaha tayada
+Tayada tarjumaadda, RAM-ka ugu yar, xawaaraha iyo cabbirka installer-ka lama sheegi doono ilaa tijaabooyin dhab ah la sameeyo.
+
+## Model-ka Somali-English
+- TranslatePsy-AfriSLM: https://huggingface.co/qvac/TranslatePsy-AfriSLM-0.8B
+- QVAC model family: https://qvac.tether.io/models/translatepsy
+- Model weights: Apache 2.0 sida ku cad model card-ka.
+- Xogta tababarka synthetic-ka waxay leedahay rukhsad ka duwan model weights-ka.
+
