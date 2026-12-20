@@ -1,4 +1,4 @@
-name: Dhis OFFLINE TARJUMAA Windows
+name: Dhis Tarjumaa Mujahid Windows
 
 concurrency:
   group: offline-tarjumaa-${{ github.ref }}
@@ -38,13 +38,13 @@ jobs:
         run: python -m compileall -q tarjumaa tarjumaa_launcher.py tools
       - name: Dhis EXE iyo model-ka gudaha
         run: |
-          pyinstaller --noconfirm --clean --windowed --name OFFLINE_TARJUMAA --icon assets/offline_tarjumaa.ico --add-data "assets;assets" --add-data "models;models" --collect-all PySide6 --collect-all torch --collect-all torchvision --collect-all transformers --collect-all tokenizers --collect-all safetensors --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub --collect-all hf_xet tarjumaa_launcher.py
+          pyinstaller --noconfirm --clean --windowed --name TARJUMAA_MUJAHID --icon assets/offline_tarjumaa.ico --add-data "assets;assets" --add-data "models;models" --collect-all PySide6 --collect-all torch --collect-all torchvision --collect-all transformers --collect-all tokenizers --collect-all safetensors --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub --collect-all hf_xet tarjumaa_launcher.py
       - name: Rakib Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Dhis Setup.exe
-        run: iscc OFFLINE_TARJUMAA.iss
+        run: iscc TARJUMAA_MUJAHID.iss
       - name: Kaydi Setup.exe
         uses: actions/upload-artifact@v4
         with:
-          name: OFFLINE-TARJUMAA-Setup-Windows-x64
-          path: Output/OFFLINE-TARJUMAA-Setup.exe
+          name: Tarjumaa-Mujahid-Setup-Windows-x64
+          path: Output/Tarjumaa-Mujahid-Setup.exe
