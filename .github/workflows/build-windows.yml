@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - main
+      - Tarjumaa-Mujahid
     tags:
       - 'v*'
 
@@ -32,10 +33,15 @@ jobs:
         run: |
           python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='qvac/TranslatePsy-AfriSLM-0.8B', local_dir='models/afrislm-08b', max_workers=4, allow_patterns=['*.json','*.safetensors','*.jinja','*.txt','*.model','*.tiktoken'])"
           python -c "from pathlib import Path; p=Path('models/afrislm-08b'); assert (p/'config.json').exists() and list(p.glob('*.safetensors')), 'Model files missing'"
+      - name: Hubi syntax-ka Python
+        run: python -m compileall -q tarjumaa tarjumaa_launcher.py tools
+      - name: Tijaabi model-ka gudaha, internet la'aan
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python -m unittest discover -s tests -v
       - name: Samee astaanta Windows
         run: python tools/make_icon.py
-      - name: Hubi syntax-ka
-        run: python -m compileall -q tarjumaa tarjumaa_launcher.py tools
       - name: Dhis EXE iyo model-ka gudaha
         run: |
           pyinstaller --noconfirm --clean --windowed --name TARJUMAA_MUJAHID --icon assets/offline_tarjumaa.ico --add-data "assets;assets" --add-data "models;models" --collect-all PySide6 --collect-all torch --collect-all torchvision --collect-all transformers --collect-all tokenizers --collect-all safetensors --collect-all sentencepiece --collect-all psutil --collect-all huggingface_hub --collect-all hf_xet tarjumaa_launcher.py
