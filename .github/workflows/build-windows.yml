@@ -16,6 +16,8 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Soo qaado koodhka
         uses: actions/checkout@v4
@@ -54,3 +56,15 @@ jobs:
         with:
           name: Tarjumaa-Mujahid-Setup-Windows-x64
           path: Output/Tarjumaa-Mujahid-Setup.exe
+      - name: Ku daabac Setup-ka GitHub Releases si dadweyne loo soo dejisto
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tarjumaa-mujahid-v1.0.0
+          name: Tarjumaa Mujahid v1.0.0
+          body: |
+            Tarjumaa Mujahid for Windows 10 and 11, 64-bit.
+            Download Tarjumaa-Mujahid-Setup.exe below.
+          files: Output/Tarjumaa-Mujahid-Setup.exe
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
